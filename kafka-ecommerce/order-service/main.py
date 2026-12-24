@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from producer import send_order_event
 import os
@@ -34,7 +34,7 @@ def create_order(order: Order):
     }
 
     log.info(f"Order received: {event}")
-    
+
     try:
         send_order_event(event)
     except Exception:

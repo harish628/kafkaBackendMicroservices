@@ -23,21 +23,13 @@ consumer = KafkaConsumer(
 
 log.info(f"Started. Connected to {BOOTSTRAP}. Waiting for orders...")
 
-try:
-
-    for message in consumer:
+for message in consumer:
+    pos = f"[partition={message.partition} offset={message.offset}]"
+    try:
         order = message.value
         log.info(
-            f"[partition={message.partition} offset={message.offset}] "
-            f"Order confirmed. Notifying {order['customerName']} "
+            f"{pos} Order confirmed. Notifying {order['customerName']} "
             f"for {order['quantity']} x {order['product']} (orderId={order['orderId']})"
         )
-
-    consumer.commit()
-    
-except Exception as e:
-    log.error(
-            f"[partition={message.partition} offset={message.offset}] "
-            f"Failed to process message: {e}"
-        )
-    
+    except Exception as e:
+        log.error(f"{pos} Failed to process message: {e}")

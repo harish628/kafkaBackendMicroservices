@@ -26,12 +26,11 @@ consumer = KafkaConsumer(
     value_deserializer=lambda v: json.loads(v.decode("utf-8")),
 )
 
-
 log.info(f"Started. Connected to {BOOTSTRAP}. Waiting for orders...")
 
-try:
-    for message in consumer:
-        pos = f"[partition={message.partition} offset={message.offset}]"
+for message in consumer:
+    pos = f"[partition={message.partition} offset={message.offset}]"
+    try:
         order = message.value
         product = order["product"]
         qty = order["quantity"]
@@ -49,12 +48,5 @@ try:
                 f"{pos} Stock reduced: {qty} x {product} (orderId={order['orderId']}). "
                 f"Remaining {product}: {stock[product]}"
             )
-    
-except Exception as e:
-        log.error(f"{pos} Failed to process message: {e}")    
-    
-
-
-
-
-
+    except Exception as e:
+        log.error(f"{pos} Failed to process message: {e}")
