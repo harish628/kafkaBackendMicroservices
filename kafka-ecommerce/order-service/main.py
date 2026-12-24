@@ -1,7 +1,13 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from producer import send_order_event
+import os
+import sys
 
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from common.logger import get_logger
+
+log = get_logger("order-service")
 app = FastAPI()
 
 order_counter = 100
@@ -27,7 +33,12 @@ def create_order(order: Order):
         "price": order.price,
     }
 
-    send_order_event(event)
+    log.info(f"Order received: {event}")
+    
+    try:
+        send_order_event(event)
+    except Exception:
+        raise HTTPException(status_code=503, detail="Could not publish order to Kafka")
 
     return {"message": "Order placed", "orderId": event["orderId"]}
 

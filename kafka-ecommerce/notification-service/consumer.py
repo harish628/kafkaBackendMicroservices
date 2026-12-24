@@ -1,6 +1,13 @@
 import json
 import os
 from kafka import KafkaConsumer
+import sys
+
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from common.logger import get_logger
+
+log = get_logger("notification-service")
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092").split(",")
 
@@ -14,19 +21,23 @@ consumer = KafkaConsumer(
 )
 
 
-print("Notification Service started. Waiting for orders...")
+log.info(f"Started. Connected to {BOOTSTRAP}. Waiting for orders...")
 
 try:
 
     for message in consumer:
         order = message.value
-        print(f"[partition {message.partition}, offset {message.offset}] "
-            f"Order confirmed! Notifying {order['customerName']} "
-            f"for {order['quantity']} x {order['product']} (Order ID: {order['orderId']})")
+        log.info(
+            f"[partition={message.partition} offset={message.offset}] "
+            f"Order confirmed. Notifying {order['customerName']} "
+            f"for {order['quantity']} x {order['product']} (orderId={order['orderId']})"
+        )
 
     consumer.commit()
     
 except Exception as e:
-    print(f"Processing failed: {e}")
-    
+    log.error(
+            f"[partition={message.partition} offset={message.offset}] "
+            f"Failed to process message: {e}"
+        )
     
